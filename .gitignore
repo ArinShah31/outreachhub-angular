@@ -1,0 +1,8 @@
+# Ignore files
+node_modules/
+dist/
+.angular/
+.env
+*.log
+.vscode/
+.idea/
