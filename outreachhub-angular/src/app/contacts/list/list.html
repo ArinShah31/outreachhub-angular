@@ -1,1 +1,25 @@
-<p>list works!</p>
+<div class="contacts-list">
+  <div class="list-actions">
+    <button mat-raised-button color="primary" (click)="addNew()">Add Contact</button>
+  </div>
+
+  <mat-list *ngIf="contacts().length > 0">
+    <mat-list-item *ngFor="let c of contacts()">
+      <div class="contact-item">
+        <div class="contact-details">
+          <h3>{{ c.name }}</h3>
+          <p>{{ c.phoneNumber }}</p>
+          <div class="tags">
+            <span class="tag" *ngFor="let t of c.tags">{{ t }}</span>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button mat-icon-button (click)="edit(c)"><mat-icon>edit</mat-icon></button>
+          <button mat-icon-button color="warn" (click)="delete(c)"><mat-icon>delete</mat-icon></button>
+        </div>
+      </div>
+    </mat-list-item>
+  </mat-list>
+
+  <p *ngIf="contacts().length === 0">No contacts yet.</p>
+</div>

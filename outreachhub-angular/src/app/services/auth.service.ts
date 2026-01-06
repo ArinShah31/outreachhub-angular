@@ -20,17 +20,34 @@ export class AuthService {
   constructor(private http: HttpClient, private router: Router) {
     const token = localStorage.getItem('token');
     if (token) {
-      // Decode token to get user (simple base64 decode)
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      this.userSubject.next({ username: payload.username, role: payload.role });
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        this.userSubject.next({ username: payload.username, role: payload.role });
+      } catch {
+        this.userSubject.next(null);
+      }
     }
   }
 
   login(username: string, password: string): Observable<any> {
     return this.http.post(`${API_BASE}/auth/login`, { username, password }).pipe(
       tap((response: any) => {
-        localStorage.setItem('token', response.access_token);
-        this.userSubject.next({ username: response.username, role: response.role });
+        const token = response?.access_token || response?.accessToken || response?.token || response?.access;
+        if (token) {
+          localStorage.setItem('token', token);
+          // try to set user from response.user or token payload
+          const userFromResp = response?.user;
+          if (userFromResp && userFromResp.username) {
+            this.userSubject.next({ username: userFromResp.username, role: userFromResp.role });
+          } else {
+            try {
+              const payload = JSON.parse(atob(token.split('.')[1]));
+              this.userSubject.next({ username: payload.username, role: payload.role });
+            } catch {
+              this.userSubject.next(null);
+            }
+          }
+        }
       })
     );
   }
@@ -39,6 +56,10 @@ export class AuthService {
     localStorage.removeItem('token');
     this.userSubject.next(null);
     this.router.navigate(['/login']);
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem('token');
   }
 
   isAuthenticated(): boolean {

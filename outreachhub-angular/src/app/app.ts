@@ -13,11 +13,16 @@ import { AuthService } from './services/auth.service';
     <mat-toolbar color="primary">
       <span>OutreachHub</span>
       <span class="spacer"></span>
-      <a mat-button routerLink="/dashboard">Home</a>
-      <a mat-button routerLink="/contacts">Contacts</a>
-      <a mat-button routerLink="/templates">Templates</a>
-      <a mat-button routerLink="/campaigns">Campaigns</a>
-      <button mat-button (click)="logout()">Logout</button>
+      <ng-container *ngIf="authService.isAuthenticated(); else showLogin">
+        <a mat-button routerLink="/dashboard">Home</a>
+        <a mat-button routerLink="/contacts">Contacts</a>
+        <a mat-button routerLink="/templates">Templates</a>
+        <a mat-button routerLink="/campaigns">Campaigns</a>
+        <button mat-button (click)="logout()">Logout</button>
+      </ng-container>
+      <ng-template #showLogin>
+        <a mat-button routerLink="/login">Login</a>
+      </ng-template>
     </mat-toolbar>
     <router-outlet></router-outlet>
   `,
@@ -26,7 +31,7 @@ import { AuthService } from './services/auth.service';
   `]
 })
 export class AppComponent {
-  constructor(private authService: AuthService) {}
+  constructor(public authService: AuthService) {}
 
   logout() {
     this.authService.logout();

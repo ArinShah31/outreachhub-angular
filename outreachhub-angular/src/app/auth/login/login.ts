@@ -32,6 +32,7 @@ import { AuthService } from '../../services/auth.service';
               Login
             </button>
           </form>
+          <div class="error" *ngIf="errorMessage" style="color: #b00020; margin-top: 8px;">{{ errorMessage }}</div>
         </mat-card-content>
       </mat-card>
     </div>
@@ -45,6 +46,7 @@ import { AuthService } from '../../services/auth.service';
 })
 export class LoginComponent {
   loginForm: FormGroup;
+  errorMessage: string | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -58,10 +60,14 @@ export class LoginComponent {
   }
 
   onSubmit() {
+    this.errorMessage = null;
     const { username, password } = this.loginForm.value;
     this.authService.login(username, password).subscribe({
       next: () => this.router.navigate(['/dashboard']),
-      error: (err) => console.error('Login failed', err),
+      error: (err) => {
+        console.error('Login failed', err);
+        this.errorMessage = err?.error?.message || 'Login failed — check your credentials.';
+      },
     });
   }
 }
